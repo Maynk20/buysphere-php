@@ -1,0 +1,2 @@
+# buysphere-php
+This is a basic E-commerce Shopping Web Application built with PHP and MySQL. The system is divided into two main modules: an Admin Panel and a Customer Interface. The Admin can securely log in to manage the store by adding, updating, or deleting items, uploading product images, and viewing customer records. On the other hand, customers can register, log in, browse the available items, add them to their shopping cart, and purchase them. The application uses dynamic data management and session-based authentication to ensure secure access.
