@@ -64,7 +64,7 @@ html {
 }
 
 body {
-  font-family: var(--font);
+  font-family: Arial, Helvetica, sans-serif;
   background-color: var(--bg);
   color: var(--text-1);
   line-height: 1.65;
@@ -1488,6 +1488,7 @@ footer {
     transform: scale(0);
     opacity: 0;
   }
+
   to {
     transform: scale(1);
     opacity: 1;
@@ -1500,12 +1501,29 @@ footer {
 }
 
 @keyframes cartShake {
-  0%   { transform: translateY(0) rotate(0deg); }
-  20%  { transform: translateY(-3px) rotate(-6deg); }
-  40%  { transform: translateY(-3px) rotate(6deg); }
-  60%  { transform: translateY(-2px) rotate(-4deg); }
-  80%  { transform: translateY(-1px) rotate(2deg); }
-  100% { transform: translateY(0) rotate(0deg); }
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  20% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+
+  40% {
+    transform: translateY(-3px) rotate(6deg);
+  }
+
+  60% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+
+  80% {
+    transform: translateY(-1px) rotate(2deg);
+  }
+
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
 }
 
 /* ─── Scroll-to-Top Button ───────────────────────────────── */
@@ -1571,8 +1589,17 @@ footer {
 }
 
 @keyframes cartPulse {
-  0%, 100% { opacity: 0; transform: scale(1); }
-  50%       { opacity: 1; transform: scale(1.08); }
+
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
 }
 
 @media (max-width: 768px) {
