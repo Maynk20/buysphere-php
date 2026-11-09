@@ -1,25 +1,62 @@
 <?php
 require_once dirname(__DIR__) . "/config/db.php";
-session_start();
-$msg = ''; $mtype = '';
+require_once dirname(__DIR__) . "/includes/auth.php";
+
+init_session();
+
+if (is_logged_in()) {
+    if (is_admin()) {
+        header('Location: ../admin/index.php');
+    } else {
+        header('Location: ../index.php');
+    }
+    exit;
+}
+
+$msg = '';
+$mtype = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $u = trim($_POST['username'] ?? '');
-  $p = trim($_POST['password'] ?? '');
-  try {
-    $res = mysqli_execute_query($conn, "SELECT * FROM cuser WHERE username=? AND cpass=?", [$u,$p]);
-    if ($row = mysqli_fetch_assoc($res)) {
-      $_SESSION['username'] = $row['username'];
-      $_SESSION['password'] = $row['cpass'];
-      setcookie('username', $row['username'], time()+86400*8, '/');
-      setcookie('password', $row['cpass'],    time()+86400*8, '/');
-      header('Location: ../index.php'); exit;
+    if (!verify_csrf_token()) {
+        $msg = 'Invalid security session token. Please try again.';
+        $mtype = 'danger';
     } else {
-      $msg = 'Invalid username or password.'; $mtype = 'danger';
+        $loginInput = trim($_POST['username'] ?? '');
+        $password   = $_POST['password'] ?? '';
+
+        if (empty($loginInput) || empty($password)) {
+            $msg = 'Please enter both username/email and password.';
+            $mtype = 'danger';
+        } else {
+            $stmt = $conn->prepare("SELECT * FROM cuser WHERE username = ? OR cemail = ? LIMIT 1");
+            $stmt->bind_param("ss", $loginInput, $loginInput);
+            $stmt->execute();
+            $res = $stmt->get_result();
+
+            if ($row = $res->fetch_assoc()) {
+                if (password_verify($password, $row['cpass'])) {
+                    login_user($row);
+
+                    // Redirect based on role or intended destination
+                    $redirect = trim($_GET['redirect'] ?? '');
+                    if (!empty($redirect) && str_starts_with($redirect, '/') && !str_starts_with($redirect, '//')) {
+                        header("Location: $redirect");
+                    } elseif ($row['role'] === 'Admin') {
+                        header('Location: ../admin/index.php');
+                    } else {
+                        header('Location: ../index.php');
+                    }
+                    exit;
+                } else {
+                    $msg = 'Invalid username or password.';
+                    $mtype = 'danger';
+                }
+            } else {
+                $msg = 'Invalid username or password.';
+                $mtype = 'danger';
+            }
+        }
     }
-  } catch (mysqli_sql_exception) {
-    $msg = 'Server error — please try again later.'; $mtype = 'danger';
-  }
 }
 ?>
 <!DOCTYPE html>
@@ -41,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-center">
   <div class="form-wrap">
     <div class="form-icon"><i class="bi bi-shield-lock"></i></div>
-    <h2>Welcome back</h2>
+    <h2>Welcome Back</h2>
     <p>Sign in to your BuySphere account.</p>
 
     <?php if ($msg): ?>
@@ -51,10 +88,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
     <?php endif; ?>
 
-    <form action="login.php" method="post" style="margin-top:28px;">
+    <form action="login.php<?= !empty($_GET['redirect']) ? '?redirect=' . urlencode($_GET['redirect']) : '' ?>" method="post" style="margin-top:28px;">
+      <?= csrf_field() ?>
       <div class="form-group">
-        <label for="username"><i class="bi bi-person"></i> Username</label>
-        <input type="text" id="username" name="username" placeholder="e.g. mayank" required autocomplete="username">
+        <label for="username"><i class="bi bi-person"></i> Username or Email</label>
+        <input type="text" id="username" name="username" placeholder="e.g. mayank or user@example.com" required autocomplete="username" value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
       </div>
       <div class="form-group">
         <label for="password"><i class="bi bi-lock"></i> Password</label>

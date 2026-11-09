@@ -44,38 +44,20 @@ C:\xampp\htdocs\shopping\
 # 3. Start Apache and MySQL from XAMPP Control Panel
 ```
 
-**🗄️ Create Database** — open `http://localhost/phpmyadmin` and run:
+**🗄️ Database Setup & Migration**
 
+1. Create the database in `http://localhost/phpmyadmin`:
 ```sql
-CREATE DATABASE shopping CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE shopping;
-
-CREATE TABLE items (
-  iid    INT AUTO_INCREMENT PRIMARY KEY,
-  iname  VARCHAR(150)  NOT NULL,
-  iprice DECIMAL(10,2) NOT NULL,
-  imsg   TEXT,
-  img    VARCHAR(255)  DEFAULT '',
-  icode  INT
-);
-
-CREATE TABLE cuser (
-  cid      INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(100) NOT NULL UNIQUE,
-  cpass    VARCHAR(255) NOT NULL,
-  cemail   VARCHAR(150),
-  cphone   VARCHAR(20)
-);
-
-CREATE TABLE admin (
-  aid           INT AUTO_INCREMENT PRIMARY KEY,
-  adminusername VARCHAR(100) NOT NULL UNIQUE,
-  adminpass     VARCHAR(255) NOT NULL
-);
+CREATE DATABASE IF NOT EXISTS shopping CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-**🔌 Configure DB** — open `config/db.php`:
+2. Run automated migration script (creates all tables, indexes, initial categories, and securely migrates passwords):
+```bash
+php config/migrate.php
+```
+Or import `config/migrate.sql` directly inside phpMyAdmin or MySQL CLI.
 
+**🔌 Configure DB** — verify `config/db.php`:
 ```php
 $db_server = "localhost";
 $db_user   = "root";

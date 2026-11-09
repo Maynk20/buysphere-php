@@ -12,6 +12,7 @@
   --bg-alt: #f1f0ec;
   --surface: #ffffff;
   --surface-2: #f5f4f1;
+  --bg-card: #ffffff;
 
   --border: #e5e3dc;
   --border-hover: #c8c5bb;
@@ -1180,6 +1181,11 @@ footer {
 .chip-red {
   background: var(--red-light);
   color: var(--red);
+}
+
+.chip-amber {
+  background: var(--amber-light);
+  color: #b45309;
 }
 
 .divider {

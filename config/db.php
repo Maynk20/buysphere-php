@@ -5,7 +5,7 @@ $db_user = "root";
 $db_pass = "";
 $db_name = "shopping";
 
-//Make a Conn. 
+// Make a Connection
 $conn = mysqli_connect(
 	$db_server,
 	$db_user,
@@ -13,21 +13,12 @@ $conn = mysqli_connect(
 	$db_name
 );
 
-
-/*
-It is only for to Create Database
-if(empty($db_name)){
-	$db_name = mysqli_execute_query($conn, "CREATE DATABASE shopping");
-	echo "Done";
-}else{
-	echo "Database Yet to Create"; 
-}
-	*/
-
-
-//Check The Connnection
+// Check The Connection
 if (!$conn) {
-	die("Connection Failed" . mysqli_connect_error());
+	error_log("Database connection failed: " . mysqli_connect_error());
+	die("Database connection failed. Please try again later.");
 }
+
+mysqli_set_charset($conn, "utf8mb4");
 
 ?>

@@ -1,19 +1,26 @@
 <?php
 require_once dirname(__DIR__) . "/config/db.php";
-session_start();
+require_once dirname(__DIR__) . "/includes/auth.php";
+
+init_session();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $_SESSION = [];
-  setcookie('username', '', time() - 3600, '/');
-  setcookie('password', '', time() - 3600, '/');
-  setcookie('adminusername', '', time() - 3600, '/');
-  setcookie('adminpassword', '', time() - 3600, '/');
-  session_destroy();
-  header('Location: login.php');
-  exit;
+    if (!verify_csrf_token()) {
+        // Fallback for logout - allow logout even if token expired or mismatch
+    }
+    $wasAdmin = is_admin();
+    logout_user();
+    if ($wasAdmin) {
+        header('Location: ../admin/loginadmin.php');
+    } else {
+        header('Location: login.php');
+    }
+    exit;
 }
-if (empty($_SESSION['username']) && empty($_SESSION['adminusername'])) {
-  header('Location: login.php');
-  exit;
+
+if (!is_logged_in()) {
+    header('Location: login.php');
+    exit;
 }
 ?>
 <!DOCTYPE html>
@@ -40,8 +47,9 @@ if (empty($_SESSION['username']) && empty($_SESSION['adminusername'])) {
         <i class="bi bi-box-arrow-left"></i>
       </div>
       <h2>Sign out?</h2>
-      <p style="margin-bottom:28px;">You'll need to sign in again to access your account.</p>
+      <p style="margin-bottom:28px;">You will need to sign in again to access your orders and account.</p>
       <form action="logout.php" method="post" style="display:flex;gap:10px;background:none;box-shadow:none;padding:0;max-width:none;">
+        <?= csrf_field() ?>
         <a href="../index.php" class="btn btn-secondary" style="flex:1;">Cancel</a>
         <button type="submit" name="logout" class="btn btn-danger" style="flex:1;">
           <i class="bi bi-box-arrow-right"></i> Sign Out
